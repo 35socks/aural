@@ -20,7 +20,7 @@
   const EXTRA = () => AT.extraScreens || {};
   const fromHash = ["crib", "progress", "lessons", ...Object.keys(EXTRA())].includes(g.location.hash.slice(1)) && g.location.hash.slice(1) !== "drill" ? g.location.hash.slice(1) : "home";
   const SUBPAGES = ["groups", "learning"];
-  const state = { drill: null, lesson: null, run: null, screen: SUBPAGES.includes(PAGE) ? PAGE : fromHash, session: null, summary: null, confirmReset: false, audioError: false };
+  const state = { drill: null, lesson: null, run: null, lab: null, screen: SUBPAGES.includes(PAGE) ? PAGE : fromHash, session: null, summary: null, confirmReset: false, audioError: false };
 
   // Teacher mode: open the site with ?teacher to allow skipping and leaving a test (?teacher=off to end it).
   // It lasts for this browser tab. This is a convenience, not security: a static site cannot check who you are.
@@ -57,7 +57,7 @@
     return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
   };
 
-  /** Thin bar with a tick at the pass mark. */
+  /** Thin bar with a tick at the trainer's internal 70% benchmark. */
   function meter(percent, label) {
     return h("div", { class: "bar-meter" + (percent >= PASS_PCT ? " met" : ""), role: "progressbar", "aria-label": label,
         "aria-valuenow": percent, "aria-valuemin": 0, "aria-valuemax": 100 },
@@ -355,7 +355,7 @@
     return h("section", { class: "outcome" },
       h("header", null,
         h("div", null, h("p", { class: "meta" }, `Outcome ${o.n}`), h("h3", null, o.name)),
-        h("p", { class: "meta cut" }, `Pass mark ${o.pass} of ${o.marks}`,
+        h("p", { class: "meta cut" }, `Trainer benchmark ${o.pass} of ${o.marks}`,
           result && h("span", { class: result[1] >= o.pass ? "ok" : "no" }, ` · last paper ${result[1]}/${result[2]}`))),
       h("ul", { class: "topics" }, CATEGORIES.filter((c) => c.outcome === o.n).map(topicRow)));
   }
@@ -367,16 +367,17 @@
 
     return h("div", { class: "home" },
       h("div", { class: "lead" },
-        h("h2", null, "Aural Skills, SCQF level 5"),
-        h("p", null, "Identify intervals, scales, chords and rhythms by ear. Practise each outcome, then sit a timed paper marked the way the unit is marked.")),
+        h("h2", null, "Aural Skills"),
+        h("p", null, "Build your listening skills across the three outcomes. See what is secure, find the gaps and practise with assessment-style questions.")),
       AT.plus.dashboard(),
       h("div", { class: "split" },
         h("section", { class: "panel exam" },
           h("p", { class: "meta" }, "Mock exam"),
           h("h3", null, `${total} questions, ${EXAM_MINUTES} minutes, closed book`),
-          h("p", null, `Each outcome is marked on its own. Fail one and you resit only that section. Each sound can be played ${MAX_PLAYS} times.`),
+          h("p", null, `Each outcome is marked on its own. Sections below the trainer benchmark can be practised again individually. Each sound can be played ${MAX_PLAYS} times.`),
           h("dl", { class: "marks" }, OUTCOMES.map((o) =>
             h("div", null, h("dt", null, `Outcome ${o.n}`), h("dd", null, `${o.pass}`, h("span", null, `/${o.marks}`))))),
+          h("p", { class: "note" }, "The figures above are this trainer's internal 70% benchmark, not numerical thresholds set by SQA."),
           h("p", { class: "note" }, "No skipping: answer each question to move on. Answers are shown at the end."),
           h("div", { class: "row" },
             h("button", { class: "btn primary", onclick: () => startMock() }, "Start mock exam")),
@@ -479,26 +480,26 @@
     const allFailed = sum.full && failed.length === sum.sections.length;
     const startAgain = () => startMock(failed.map((x) => x.o.n));
     return h("div", { class: "panel results" },
-      h("p", { class: "meta" }, sum.full ? "Mock exam result" : "Resit result"),
-      h("h2", null, passed ? "All sections passed" : failed.length === 1 ? "One section to resit" : `${failed.length} sections to resit`),
+      h("p", { class: "meta" }, sum.full ? "Mock exam result" : "Repeat practice result"),
+      h("h2", null, passed ? "All benchmarks met" : failed.length === 1 ? "One outcome to revisit" : `${failed.length} outcomes to revisit`),
       sum.timedOut && h("p", { class: "note" }, "Time ran out. Unanswered questions scored nothing."),
       h("div", { class: "sections" }, sum.sections.map((x) =>
         h("div", { class: "sec " + (x.pass ? "pass" : "fail") },
           h("div", null, h("p", { class: "meta" }, `Outcome ${x.o.n}`), h("h3", null, x.o.name)),
           h("div", { class: "sec-score" },
             h("strong", null, `${x.score}`, h("span", null, `/${x.total}`)),
-            h("span", { class: "meta" }, `Pass mark ${x.o.pass} · ${x.pass ? "passed" : "not yet"}`))))),
+            h("span", { class: "meta" }, `Trainer benchmark ${x.o.pass} · ${x.pass ? "met" : "not yet"}`))))),
       h("p", { class: "advice" }, passed
-        ? "Every outcome met its pass mark. The real paper is closed book, so keep practising without the crib sheet."
+        ? "Every outcome met this trainer’s internal benchmark. This is a practice result, not an official SQA grade; keep practising without the crib sheet."
         : allFailed
-          ? "All three outcomes are below the pass mark, so an alternative paper is the right next step. Use the button below for a fresh one."
-          : `Below the pass mark: ${failed.map((x) => `Outcome ${x.o.n}`).join(" and ")}. You only need to resit ${failed.length === 1 ? "that section" : "those sections"}.`),
+          ? "All three outcomes are below this trainer’s internal benchmark. Use the button below for another practice paper, then target the weakest topics."
+          : `Below the trainer benchmark: ${failed.map((x) => `Outcome ${x.o.n}`).join(" and ")}. Focus your next revision on ${failed.length === 1 ? "that outcome" : "those outcomes"}.`),
       missedList(sum.missed),
       h("div", { class: "actions" },
         passed
           ? h("button", { class: "btn primary", onclick: () => startMock() }, "Sit another paper")
           : h("button", { class: "btn primary", onclick: allFailed ? () => startMock() : startAgain },
-              allFailed ? "Start alternative paper" : "Resit failed sections"),
+              allFailed ? "Start another practice paper" : "Practise outcomes below benchmark"),
         h("button", { class: "btn", onclick: () => go("home") }, "Back to practice")));
   }
 
@@ -586,6 +587,82 @@
     ];
   }
 
+  function startLearningLab(topic) {
+    const key = topic === "chords" ? "triads" : "progressions";
+    state.lab = { topic, index: 0, total: 5, score: 0, selected: null, question: generate(key), done: false };
+    render();
+  }
+
+  function answerLearningLab(index) {
+    const lab = state.lab;
+    if (!lab || lab.done || lab.selected !== null) return;
+    lab.selected = index;
+    if (index === lab.question.correct) lab.score++;
+    render();
+  }
+
+  function nextLearningLab() {
+    const lab = state.lab;
+    if (!lab) return;
+    if (lab.index + 1 >= lab.total) lab.done = true;
+    else {
+      lab.index++;
+      lab.selected = null;
+      lab.question = generate(lab.topic === "chords" ? (lab.index % 2 ? "sevenths" : "triads") : "progressions");
+    }
+    render();
+  }
+
+  function learningLabSection() {
+    const lab = state.lab;
+    if (!lab) return h("section", { class: "panel lab-intro" },
+      h("p", { class: "meta" }, "Interactive listening · Outcome 2"),
+      h("h3", null, "Train your chord ear"),
+      h("p", { class: "note" }, "Chord sessions alternate between the mock’s separate triad and four-note chord generators. Progression sessions use the mock’s progression generator and answer choices. Learning mode gives instant feedback and unlimited replays; mock mode keeps its own replay limit and end-of-paper marking."),
+      h("div", { class: "dcta" },
+        h("button", { class: "btn primary", onclick: () => startLearningLab("chords") }, "Practise chord identification"),
+        h("button", { class: "btn", onclick: () => startLearningLab("progressions") }, "Practise chord progressions")));
+    if (lab.done) return h("section", { class: "panel lab-session" },
+      h("p", { class: "meta" }, "Learning session complete"),
+      h("h3", null, `${lab.score} / ${lab.total} correct`),
+      h("p", { class: "note" }, lab.score === lab.total ? "Excellent. Try another set with new sounds and starting notes." : "Review the explanations, then have another go. Each new set generates fresh examples."),
+      h("div", { class: "dcta" },
+        h("button", { class: "btn primary", onclick: () => startLearningLab(lab.topic) }, "Try another set"),
+        h("button", { class: "btn", onclick: () => { state.lab = null; render(); } }, "Back to learning")));
+    const q = lab.question;
+    const chosen = lab.selected;
+    return h("section", { class: "panel lab-session" },
+      h("div", { class: "lab-top" },
+        h("div", null, h("p", { class: "meta" }, lab.topic === "chords" ? "Chord identification" : "Chord progressions"), h("h3", null, `Question ${lab.index + 1} of ${lab.total}`)),
+        h("span", { class: "chip" }, "Learning mode · no replay limit")),
+      h("div", { class: "lab-progress", role: "progressbar", "aria-valuenow": lab.index + 1, "aria-valuemin": 1, "aria-valuemax": lab.total }, h("i", { style: `width:${((lab.index + 1) / lab.total) * 100}%` })),
+      h("p", { class: "prompt" }, q.prompt),
+      h("button", { class: "btn primary", onclick: () => playEvents(q.events) }, "▶  Play sound again"),
+      h("div", { class: "options lab-options" }, q.options.map((option, i) => h("button", {
+        class: "opt" + (chosen !== null && i === q.correct ? " right" : chosen === i ? " wrong" : "") + (chosen !== null && i !== q.correct && i !== chosen ? " dimmed" : ""),
+        disabled: chosen !== null,
+        "aria-pressed": String(chosen === i),
+        onclick: () => answerLearningLab(i),
+      }, h("span", { class: "num" }, String(i + 1)), h("span", { class: "txt" }, option)))),
+      chosen !== null && h("div", { class: "feedback lab-feedback" },
+        h("h4", { class: chosen === q.correct ? "ok" : "no" }, chosen === q.correct ? "That's right" : `Not quite — the answer is ${q.options[q.correct]}`),
+        h("p", null, q.explanation),
+        h("button", { class: "btn primary", onclick: nextLearningLab }, lab.index + 1 === lab.total ? "See result" : "Next question →")));
+  }
+
+  function progressionReference() {
+    const patterns = AT.pitch.PROGRESSIONS;
+    const T = AT.theory;
+    const key = T.KEYS[0];
+    return h("section", { class: "outcome" },
+      h("header", null, h("div", null, h("p", { class: "meta" }, "Trainer progression bank"), h("h3", null, "All ten patterns"))),
+      h("p", { class: "note" }, "These are the ten progression patterns currently used by this trainer's mock generator. iii is deliberately included."),
+      h("div", { class: "pattern-grid" }, patterns.map((pattern) => h("article", { class: "panel pattern-card" },
+        h("strong", null, pattern.join(" – ")),
+        h("span", { class: "note" }, `${pattern.length} chords`),
+        h("button", { class: "btn small", onclick: () => playSpec({ prog: pattern, tonic: key.tonic }) }, "Play in C major")))));
+  }
+
   function learningScreen() {
     const heard = (notes) => {
       const harmonic = notes.harmonic, list = notes.harmonic || notes.melodic;
@@ -593,6 +670,11 @@
       playEvents(harmonic ? [E.sustained(0, 1.8, list.map(T.freq), 0.8)]
         : list.map((n, i) => E.tone(i * 0.5, i === list.length - 1 ? 1.2 : 0.55, [T.freq(n)], 0.8)));
     };
+    const chordExamples = [
+      ["Major triad", "4 + 3 semitones", [60,64,67]], ["Minor triad", "3 + 4 semitones", [60,63,67]],
+      ["Major 7th", "4 + 3 + 4 semitones", [60,64,67,71]], ["Minor 7th", "3 + 4 + 3 semitones", [60,63,67,70]],
+      ["Dominant 7th", "4 + 3 + 3 semitones", [60,64,67,70]],
+    ];
     const card = (c) => h("article", { class: "panel learn-card" },
       h("h4", null, c.name),
       h("p", null, c.body),
@@ -601,6 +683,26 @@
       c.tip && h("p", { class: "tip" }, h("strong", null, "Tip: "), c.tip));
     return h("div", { class: "learning" },
       h("div", { class: "lead" }, h("h2", null, AT.learningIntro.title), h("p", null, AT.learningIntro.text)),
+      learningLabSection(),
+      h("section", { class: "outcome" },
+        h("header", null, h("div", null, h("p", { class: "meta" }, "Outcome 2(a) and 2(b)"), h("h3", null, "Chord qualities"))),
+        h("p", { class: "note" }, "The unit specification requires major and minor triads played melodically or harmonically, and four-note chords including major and minor sevenths. The trainer's mock generator also includes dominant sevenths, so the practice trainer teaches those too."),
+        h("div", { class: "crib-grid" }, chordExamples.map(([name, gaps, notes]) =>
+          h("article", { class: "panel learn-card" }, h("h4", null, name), h("p", null, gaps),
+            h("div", { class: "hear" },
+              h("button", { class: "btn small", onclick: () => heard({ harmonic: notes }) }, "Play together"),
+              h("button", { class: "btn small", onclick: () => heard({ melodic: notes }) }, "Play one by one")))))),
+      progressionReference(),
+      h("section", { class: "outcome" },
+        h("header", null, h("div", null, h("p", { class: "meta" }, "External progression example"), h("h3", null, "2026 National 5 Music paper"))),
+        h("p", { class: "note" }, "Question 1(f) uses G major and asks the listener to choose between three four-chord sequences. This is included only as a progression example, as requested; it is not being treated as the F58L 11 unit specification."),
+        h("div", { class: "pattern-grid" }, [
+          ["I – VI – IV – V", "G – Em – C – D", ["I", "vi", "IV", "V"]],
+          ["I – V – VI – IV", "G – D – Em – C", ["I", "V", "vi", "IV"]],
+          ["I – IV – VI – V", "G – C – Em – D", ["I", "IV", "vi", "V"]],
+        ].map(([numerals, names, play]) => h("article", { class: "panel pattern-card" },
+          h("strong", null, numerals), h("span", { class: "note" }, names),
+          h("button", { class: "btn small", onclick: () => playSpec({ prog: play, tonic: 67 }) }, "Play in G major"))))),
       hookSections(),
       AT.learning.map((sec) => h("section", { class: "outcome" },
         h("header", null, h("div", null, h("p", { class: "meta" }, sec.outcome ? `Outcome ${sec.outcome}` : "Everything"), h("h3", null, sec.title))),
@@ -637,11 +739,13 @@
     const score = checks.filter(([st, i]) => state.run.answers[i] === st.answer).length;
     const recs = { ...lessonRecs() };
     const prev = recs[lesson.id];
-    recs[lesson.id] = { when: Date.now(), score, total: checks.length, n: (prev ? prev.n || 1 : 0) + 1 };
+    recs[lesson.id] = { when: Date.now(), score, total: checks.length, n: (prev ? prev.n || 1 : 0) + 1, done: true };
     P.setSetting("lessons", recs);
     state.run.finished = true;
     state.run.score = score;
     render();
+    AT.plus.checkAchievements({});
+    AT.plus.flushToasts();
     g.scrollTo(0, 0);
   }
 
@@ -756,7 +860,7 @@
     const nextIdx = stat.findIndex((s) => !s.mastered);
     const dueIdx = stat.findIndex((s) => s.due);
     const doneCount = stat.filter((s) => s.mastered).length;
-    const groups = [["Rhythm and time", 0, 6], ["Pitch, intervals and scales", 6, 9], ["Chords and progressions", 10, 13], ["Exam skills", 13, 14]];
+    const groups = [["Rhythm and time", 0, 6], ["Pitch, intervals and scales", 6, 10], ["Chords and progressions", 10, 13], ["Exam skills", 13, 14]];
     const card = (l, i) => h("article", { class: "panel lcard" },
       h("p", { class: "meta" }, `Lesson ${i + 1} · ${l.mins} min`),
       h("h4", null, l.title),
@@ -798,7 +902,7 @@
     const mocks = P.mocks();
     return h("div", { class: "panel progress" },
       h("h2", null, "Your progress"),
-      h("p", { class: "note" }, "Accuracy per topic across practice and mock exams. The tick marks the 70% pass line."),
+      h("p", { class: "note" }, "Accuracy per topic across practice and mock exams. The tick marks this trainer’s 70% benchmark."),
       !P.storageOk() && h("div", { class: "alert" }, "This browser is blocking storage, so progress will be lost when you close the page."),
       OUTCOMES.map((o) => h("div", null,
         h("p", { class: "meta group" }, `Outcome ${o.n} · ${o.name}`),

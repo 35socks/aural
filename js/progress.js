@@ -2,7 +2,7 @@
 (function (g) {
   const AT = g.AT;
   const KEY = "aural-trainer-progress-v2";
-    const DEFAULT_SETTINGS = { inst: "mixed", groups: [], hooks: {}, volume: 0.8, theme: "auto", goal: 20, tempo: 1, motion: true };
+  const DEFAULT_SETTINGS = { inst: "mixed", groups: [], hooks: {}, volume: 0.8, theme: "auto", goal: 20, tempo: 1, motion: true };
   const blankExtra = () => ({ days: {}, xp: 0, ach: {}, mistakes: [], best: 0 });
 
   let data = { stats: {}, mocks: [], settings: { ...DEFAULT_SETTINGS }, extra: blankExtra() };

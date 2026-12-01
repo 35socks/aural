@@ -28,7 +28,7 @@
     const low = R.range(53, 67);
     return {
       category: "intervals",
-      prompt: "Two notes are played one after the other, the second higher. Name the interval.",
+      prompt: iv.semis === 0 ? "Two notes are played one after the other. Name the interval." : "Two notes are played one after the other, the second higher. Name the interval.",
       options: T.INTERVALS.map((i) => i.name),
       correct: idx,
       events: [note(0, 0.8, low, 0.8), note(0.9, 1.1, low + iv.semis, 0.8)],
@@ -155,25 +155,32 @@
     ["I", "IV", "vi", "V"],
   ];
 
+  const EXTRA_THREE_CHORD_DISTRACTORS = [["I", "V", "vi"], ["vi", "IV", "V"], ["I", "ii", "V"]];
+
   function progressions() {
     const answer = R.below(PROGRESSIONS.length);
     const prog = PROGRESSIONS[answer];
-    const same = [...PROGRESSIONS.keys()].filter((i) => i !== answer && PROGRESSIONS[i].length === prog.length);
-    const pool = R.shuffle(same.length >= 3 ? same : [...PROGRESSIONS.keys()].filter((i) => i !== answer));
-    const picks = R.shuffle([answer, pool[0], pool[1], pool[2]]);
+    // All four choices contain the same number of chords as the audio.
+    const same = R.shuffle([...PROGRESSIONS.keys()].filter((i) => i !== answer && PROGRESSIONS[i].length === prog.length));
+    const distractors = same.slice(0, 3).map((i) => PROGRESSIONS[i]);
+    if (distractors.length < 3) {
+      const extras = R.shuffle(EXTRA_THREE_CHORD_DISTRACTORS.filter((p) => p.join("|") !== prog.join("|")));
+      while (distractors.length < 3 && extras.length) distractors.push(extras.pop());
+    }
+    const picks = R.shuffle([{ progression: prog, correct: true }, ...distractors.map((progression) => ({ progression, correct: false }))]);
     const key = R.pick(T.KEYS);
-    // The exam names progressions by Roman numeral only (I, ii, IV, V, vi...), never by chord letter.
+    // This trainer asks for Roman numerals; the Unit Specification permits chord names or numbers.
     const fmt = (p) => p.join(" - ");
     return {
       category: "progressions",
       prompt: `${prog.length} chords are played in a major key. Which progression is it?`,
-      options: picks.map((i) => fmt(PROGRESSIONS[i])),
-      correct: picks.indexOf(answer),
+      options: picks.map((p) => fmt(p.progression)),
+      correct: picks.findIndex((p) => p.correct),
       events: prog.map((d, i) => keyChord(i * 1.2, 1.15, key.tonic, d, 0.78)),
       allow: AT.synth.POLY,
-      explanation: `It was ${prog.join(" - ")}. Find the home chord I first. Capitals are major chords (I, IV, V) and lower case are minor (ii, iii, vi).`,
+      explanation: `It was ${prog.join(" - ")}. Work through the bass roots in order; do not assume the first chord is I. Capitals are major chords (I, IV, V) and lower case are minor (ii, iii, vi).`,
     };
   }
 
-  AT.pitch = { note, chord, intervals, scales, tonality, triads, sevenths, progressions };
+  AT.pitch = { note, chord, intervals, scales, tonality, triads, sevenths, progressions, PROGRESSIONS };
 })(typeof window !== "undefined" ? window : globalThis);

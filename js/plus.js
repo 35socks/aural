@@ -52,7 +52,7 @@
     Object.values(st).forEach((s) => { a += s.attempts; c += s.correct; });
     return { attempts: a, correct: c };
   };
-  const lessonsDone = () => Object.values(P.setting("lessons") || {}).filter((r) => r && r.done).length;
+  const lessonsDone = () => Object.values(P.setting("lessons") || {}).filter((r) => r && (r.done || r.when)).length;
   const ACHIEVEMENTS = [
     { id: "first", name: "First note", text: "Answer your first question.", test: () => totals().attempts >= 1 },
     { id: "c50", name: "Warming up", text: "50 correct answers.", test: () => totals().correct >= 50 },
@@ -74,7 +74,6 @@
     { id: "lessons", name: "Top of the class", text: "Finish every lesson.", test: () => lessonsDone() >= ((AT.lessons && AT.lessons.LESSONS) ? AT.lessons.LESSONS.length : 14) },
   ];
 
-  const toasts = [];
   // Pop-ups wait until a set is over: "5 right in a row" would give answers away.
   const held = [];
   function flushToasts() { held.splice(0).forEach(([title, text]) => toast(title, text)); }
@@ -90,7 +89,6 @@
     }
     const el = h("div", { class: "toast" }, h("strong", null, title), text && h("span", null, text));
     box.append(el);
-    toasts.push(el);
     setTimeout(() => { el.classList.add("out"); setTimeout(() => el.remove(), 400); }, 4200);
   }
 
@@ -253,20 +251,20 @@
     const y = (v) => pt + (H - pt - pb) * (1 - v / 100);
     let out = `<svg viewBox="0 0 ${W} ${H}" width="100%">`;
     [0, 50, 100].forEach((t) => { out += `<line x1="${pl}" x2="${W - pr}" y1="${y(t)}" y2="${y(t)}" stroke="var(--line)"/><text x="${pl - 6}" y="${y(t) + 4}" text-anchor="end" class="ax">${t}%</text>`; });
-    out += `<line x1="${pl}" x2="${W - pr}" y1="${y(70)}" y2="${y(70)}" stroke="var(--good)" stroke-dasharray="4 4"/><text x="${W - pr}" y="${y(70) - 4}" text-anchor="end" class="ax" fill="var(--good)">pass 70%</text>`;
+    out += `<line x1="${pl}" x2="${W - pr}" y1="${y(70)}" y2="${y(70)}" stroke="var(--good)" stroke-dasharray="4 4"/><text x="${W - pr}" y="${y(70) - 4}" text-anchor="end" class="ax" fill="var(--good)">trainer target 70%</text>`;
     const pct = (p) => Math.round((p.d.c * 100) / p.d.n);
     out += `<polyline fill="none" stroke="var(--accent)" stroke-width="2" points="${pts.map((p) => `${x(p.i)},${y(pct(p))}`).join(" ")}"/>`;
     pts.forEach((p) => { out += `<circle cx="${x(p.i)}" cy="${y(pct(p))}" r="3.5" fill="var(--accent)"><title>${p.k}: ${pct(p)}% of ${p.d.n}</title></circle>`; });
     [0, 14, 29].forEach((i) => { out += `<text x="${x(i)}" y="${H - 7}" text-anchor="${i === 0 ? "start" : i === N - 1 ? "end" : "middle"}" class="ax">${keys[i].slice(5)}</text>`; });
     out += "</svg>";
-    return svgBox(out, `Daily accuracy over the last 30 days, with the 70 percent pass line.`);
+    return svgBox(out, `Daily accuracy over the last 30 days, with the trainer’s 70 percent target.`);
   }
 
   function heatmap() {
     const days = P.extra().days;
     const weeks = 15, cell = 14, gap = 3;
     const start = new Date();
-    start.setDate(start.getDate() - (weeks * 7 - 1) - ((start.getDay() + 6) % 7) + ((start.getDay() + 6) % 7));
+    start.setDate(start.getDate() - (weeks - 1) * 7 - ((start.getDay() + 6) % 7));
     let out = `<svg viewBox="0 0 ${weeks * (cell + gap)} ${7 * (cell + gap)}" width="100%" style="max-width:${weeks * (cell + gap) * 1.6}px">`;
     const todayK = dayKey();
     for (let w = 0; w < weeks; w++) for (let d = 0; d < 7; d++) {
@@ -296,11 +294,38 @@
     const gpct = Math.min(100, Math.round((t.n * 100) / goal()));
     const dailyDone = ex.daily === dayKey();
     const bank = mistakes().length;
-    const weak = weakest(2).filter((w) => !w.st.attempts || w.st.percent < 80);
+    const readiness = X.OUTCOMES.map((o) => {
+      const topics = X.CATEGORIES.filter((c) => c.outcome === o.n);
+      const stats = topics.map((c) => ({ c, st: P.stat(c.key) }));
+      const attempts = stats.reduce((n, x) => n + x.st.attempts, 0);
+      const correct = stats.reduce((n, x) => n + x.st.correct, 0);
+      const covered = stats.filter((x) => x.st.attempts > 0).length;
+      return { o, topics, attempts, covered, pct: attempts ? Math.round(correct * 100 / attempts) : null };
+    });
+    const weak = weakest(1)[0];
     const stat = (k, v, sub, extra) => h("div", { class: "dstat" }, h("p", { class: "k" }, k), h("p", { class: "dv" }, v), sub && h("p", { class: "note" }, sub), extra);
 
-    return h("section", { class: "dash", "aria-label": "Today" },
-      h("div", { class: "dgrid" },
+    return h("section", { class: "dash", "aria-label": "Assessment readiness" },
+      h("div", { class: "readiness-head" },
+        h("div", null, h("p", { class: "meta" }, "YOUR LEARNING OVERVIEW"), h("h3", null, "Assessment readiness"),
+          h("p", { class: "note" }, "A live view of your practice accuracy and topic coverage across the three unit outcomes.")),
+        h("span", { class: "readiness-chip" }, "Based on your practice")),
+      h("div", { class: "readiness-grid" }, readiness.map((r) => {
+        const status = r.pct === null ? "Not started" : r.pct >= 70 && r.covered === r.topics.length ? "Strong practice" : r.pct >= 70 ? "Build coverage" : "Needs practice";
+        return h("article", { class: "readiness-card" },
+          h("div", { class: "readiness-card-top" }, h("span", { class: "k" }, `OUTCOME ${r.o.n}`), h("span", { class: "readiness-status" }, status)),
+          h("h4", null, r.o.name),
+          h("div", { class: "readiness-score" }, r.pct === null ? "—" : `${r.pct}%`, h("span", null, " accuracy")),
+          h("div", { class: "bar-meter" }, h("i", { style: `width:${r.pct || 0}%` })),
+          h("p", { class: "note" }, `${r.covered}/${r.topics.length} topics practised · ${r.attempts} questions`));
+      })),
+      h("p", { class: "readiness-disclaimer" }, "This is a revision indicator, not an official SQA grade or pass prediction. The Unit Specification does not set numerical outcome pass marks."),
+      h("div", { class: "readiness-next" },
+        h("div", null, h("p", { class: "meta" }, "SUGGESTED NEXT STEP"),
+          h("strong", null, weak ? `Practise ${weak.c.name}` : "Start with a short listening session"),
+          h("p", { class: "note" }, weak && weak.st.attempts ? `${weak.st.percent}% accuracy across ${weak.st.attempts} attempts` : "Unpractised topics are prioritised first.")),
+        h("button", { class: "btn primary", onclick: () => startSmart() }, "Start smart practice")),
+      h("div", { class: "dgrid secondary-stats" },
         stat("Today", `${t.n}`, `of ${goal()} questions${t.n >= goal() ? " · goal met" : ""}`,
           h("div", { class: "bar-meter" + (gpct >= 100 ? " met" : ""), role: "progressbar", "aria-label": "Daily goal", "aria-valuenow": gpct, "aria-valuemin": 0, "aria-valuemax": 100 }, h("i", { style: `width:${gpct}%` }))),
         stat("Practice streak", plural(streak, "day"), `Longest ${plural(longestStreak(), "day")}`),
@@ -308,12 +333,8 @@
           h("div", { class: "bar-meter met" }, h("i", { style: `width:${Math.round((into * 100) / span)}%` }))),
         stat("Mistakes bank", String(bank), bank ? "questions waiting for a second go" : "nothing to review")),
       h("div", { class: "dcta" },
-        h("button", { class: "btn primary", onclick: () => startSmart() }, "Smart practice · 10 questions"),
         h("button", { class: "btn", onclick: startDaily }, dailyDone ? "Daily challenge (done, go again)" : "Daily challenge · 10 questions"),
-        h("button", { class: "btn", disabled: !bank, onclick: startReview }, bank ? `Review ${plural(bank, "mistake")}` : "No mistakes to review")),
-      h("p", { class: "note dwhy" }, weak.length
-        ? `Smart practice favours your weakest topics. Right now: ${weak.map((w) => `${w.c.name}${w.st.attempts ? ` (${w.st.percent}%)` : " (not tried)"}`).join(", ")}.`
-        : "Smart practice mixes every topic, favouring the ones you have practised least recently."));
+        h("button", { class: "btn", disabled: !bank, onclick: startReview }, bank ? `Review ${plural(bank, "mistake")}` : "No mistakes to review")));
   }
 
   // ---------- session builder (Practice screen) ----------
@@ -405,6 +426,7 @@
     return ev;
   }
   function metroStart() {
+    clearInterval(metro.timer);
     metro.on = true;
     const loop = () => { if (metro.on) S.play(metroEvents(), loop); };
     loop();

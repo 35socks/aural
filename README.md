@@ -8,15 +8,15 @@ JavaScript (optional accounts use Supabase). All sounds are generated in the bro
 
 Topics follow the unit's three outcomes and performance criteria:
 
-- **Outcome 1, intervals, scales and tonality (20 marks, pass 14):** ascending intervals (unison, major 2nd, major 3rd,
+- **Outcome 1, intervals, scales and tonality (trainer weighting: 20 marks; internal benchmark: 14):** ascending intervals (unison, major 2nd, major 3rd,
   perfect 4th and 5th, major 6th and 7th, octave); major, melodic minor and harmonic minor scales going up and down;
   major or minor four-bar phrases.
-- **Outcome 2, triads, chords and progressions (20 marks, pass 14):** major and minor triads, melodic and harmonic;
-  chords (major, minor, major 7th, minor 7th, dominant 7th); three and four chord progressions named by Roman numeral (I, ii, IV, V, vi).
-- **Outcome 3, rhythms and time signatures (10 marks, pass 7):** one-bar rhythms in 4/4, 3/4, 6/8 and 9/8 including dotted rhythms; 4/4, 3/4, 6/8 and 9/8.
+- **Outcome 2, triads, chords and progressions (trainer weighting: 20 marks; internal benchmark: 14):** major and minor triads, melodic and harmonic;
+  chords (major, minor, major 7th, minor 7th, dominant 7th); three and four chord progressions named by Roman numeral (I, ii, iii, IV, V, vi).
+- **Outcome 3, rhythms and time signatures (trainer weighting: 10 marks; internal benchmark: 7):** one-bar rhythms in 4/4, 3/4, 6/8 and 9/8 including dotted rhythms; 4/4, 3/4, 6/8 and 9/8.
 
 **Mock exam:** 50 questions, 45 minutes, closed book, each sound playable 3 times. Each outcome is marked on its own
-against its pass mark. Fail one outcome and you resit only that section; fail all three and you get a fresh alternative paper.
+against the trainer's internal 70% benchmark. The F58L 11 Unit Specification sets a maximum assessment duration of 45 minutes and requires all outcomes, but does not prescribe this trainer's question counts, mark allocation, replay count or numerical pass thresholds. This is revision software, not an official SQA assessment. The trainer offers another attempt at sections below its internal benchmark; this is not an official SQA resit decision.
 There is no skipping, the menu is locked until the paper is finished, and answers appear only at the end.
 
 **Practice:** the same rules as the test (3 plays, a timer, answers at the end), though you can leave a set early. A topic
@@ -32,6 +32,15 @@ Keyboard: `R` replay, `1`-`9` choose an answer, `Enter` lock in.
 
 **Teacher mode:** add `?teacher` to the address to get a **Skip question** button (`S`) and an unlocked menu for that
 browser tab (`?teacher=off` ends it). It is not password protected: anyone who knows the address can use it.
+
+## What's new in v3
+
+- Apple-inspired interface with complete light, dark and automatic appearance modes, system typography, restrained blue accent, softer surfaces and responsive navigation.
+- Readiness-first dashboard with per-outcome practice accuracy, topic coverage and a suggested next step. Readiness is explicitly a trainer estimate, not an official SQA grade.
+- Interactive Outcome 2 listening lab. Chord sessions alternate between the exact triad and four-note chord question generators; progression sessions use the mock progression generator. Learning mode provides instant feedback and unlimited replays; the mock retains its own three-play/end-marking rules.
+- One shared ten-pattern progression bank, including **iii**, used by the mock, lessons, crib sheet and Learning reference. Four answer options use distractors with the same chord count as the heard sequence.
+- The 2026 National 5 paper's three G-major progression examples appear in a separately labelled reference section only.
+- Corrected the documentation to distinguish the app's internal 70% benchmark and 20/20/10 weighting from the official Unit Specification, which does not prescribe those figures.
 
 ## Accounts (optional)
 
@@ -61,6 +70,12 @@ The project address and publishable key are in `js/account.js`. They are public 
 - **Installable and offline** (PWA: `manifest.webmanifest`, `sw.js`, `icon.svg`).
 
 Still no build step, no server and no dependencies, so it deploys to GitHub Pages exactly as before. When you change files, bump `CACHE` in `sw.js` and the `?v=` numbers.
+
+## Reference sources and scope
+
+- [F58L 11 Music: Aural Skills Unit Specification](https://www.sqa.org.uk/files/nq/F58L11.pdf) is the source for the three outcomes, performance criteria, evidence requirements and support guidance. It requires a closed-book assessment of no more than 45 minutes and does not prescribe the trainer's 50-question structure, 20/20/10 weighting, three-play limit or 70% internal benchmark.
+- [2026 National 5 Music question paper](https://www.sqa.org.uk/pastpapers/papers/papers/2026/N5_Music_QP_2026.pdf) is used only for the three G-major chord-progression examples shown in Learning. It is not used as the specification for F58L 11.
+- The ten-pattern progression bank is the existing trainer's question bank, retained and shared by the mock, lessons, crib sheet and interactive Learning page. It includes **iii**.
 
 ## Put it on GitHub Pages
 
@@ -115,7 +130,7 @@ python3 -m http.server 8000
 | `js/synth.js` | Web Audio sound engine: instruments, live level meter |
 | `js/ex_pitch.js`, `js/ex_rhythm.js` | Question generators for Outcomes 1 to 3 |
 | `js/notation.js` | Draws rhythm answers as notation (SVG) |
-| `js/exercises.js` | Outcomes, pass marks, topics and the mock paper builder |
+| `js/exercises.js` | Outcomes, trainer benchmarks, topics and the mock paper builder |
 | `js/crib.js` | Crib sheet content |
 | `js/progress.js` | Saved results and settings |
 | `js/account.js` | Optional sign in and saving progress to an account |

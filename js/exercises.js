@@ -2,7 +2,9 @@
 (function (g) {
   const AT = g.AT;
 
-  // Marks and pass marks from the unit marking criteria: each outcome is marked on its own.
+  // This trainer uses a local 20/20/10 practice-paper weighting and 70% benchmark.
+  // The F58L 11 Unit Specification requires satisfactory achievement but does not
+  // prescribe these numerical marks or per-outcome thresholds.
   const OUTCOMES = [
     { n: 1, name: "Intervals, scales and tonality", marks: 20, pass: 14 },
     { n: 2, name: "Triads, chords and progressions", marks: 20, pass: 14 },
@@ -23,7 +25,7 @@
     { key: "sevenths", outcome: 2, pc: "2(b)", name: "Chords", mock: 6,
       blurb: "Major and minor chords, plus major 7th, minor 7th and dominant 7th chords.", gen: () => AT.pitch.sevenths() },
     { key: "progressions", outcome: 2, pc: "2(c)", name: "Chord progressions", mock: 7,
-      blurb: "Three and four chord progressions, named by Roman numeral (I, ii, IV, V, vi).", gen: () => AT.pitch.progressions() },
+      blurb: "Three- and four-chord progressions, named by Roman numeral (I, ii, iii, IV, V, vi).", gen: () => AT.pitch.progressions() },
     { key: "rhythms", outcome: 3, pc: "3(a)", name: "Rhythms", mock: 5,
       blurb: "Written one-bar rhythms in 4/4, 3/4, 6/8 and 9/8, including dotted rhythms.", gen: () => AT.rhythm.rhythms() },
     { key: "timeSignatures", outcome: 3, pc: "3(b)", name: "Time signatures", mock: 5,

@@ -3,6 +3,7 @@
 (function (g) {
   const AT = g.AT;
   const T = AT.theory;
+  const PROGRESSIONS = AT.pitch.PROGRESSIONS;
   const E = () => AT.synth.ev;
 
   // ---------- audio ----------
@@ -307,7 +308,7 @@
         { t: "check", q: "How many semitones are in a perfect 5th?", options: ["5", "7", "9", "11"], answer: 1, why: "C to G is 7 semitones." },
         { t: "check", q: "C up to A is which interval?", options: ["Perfect 5th", "Major 6th", "Major 7th", "Perfect 4th"], answer: 1, why: "C D E F G A: A is the 6th note, and the gap is 9 semitones: a major 6th." },
         { t: "check", q: "Listen. Which interval is this?", hear: { notes: [60, 65] }, options: ["Major 3rd", "Perfect 4th", "Perfect 5th", "Major 6th"], answer: 1, why: "It sounds like the start of \"Here Comes the Bride\": a perfect 4th (5 semitones)." },
-        { t: "check", q: "Listen. Which interval is this?", hear: { notes: [60, 67] }, options: ["Perfect 4th", "Perfect 5th", "Major 6th", "Octave"], answer: 1, why: "It sounds like the start of \"Twinkle Twinkle\": a perfect 5th (7 semitones)." },
+        { t: "check", q: "Listen. Which interval is this?", hear: { notes: [60, 67] }, options: ["Perfect 4th", "Perfect 5th", "Major 6th", "Octave"], answer: 1, why: "It sounds like the leap from \"twinkle\" to \"little\" in \"Twinkle Twinkle\": a perfect 5th (7 semitones)." },
         { t: "check", q: "Listen. Which interval is this?", hear: { notes: [60, 71] }, options: ["Major 6th", "Major 7th", "Octave", "Perfect 5th"], answer: 1, why: "It is very wide and almost reaches the octave: a major 7th, 11 semitones." },
         { t: "check", q: "Review: how many semitones in a tone?", review: true, options: ["1", "2", "3", "4"], answer: 1, why: "A tone is 2 semitones." },
       ],
@@ -373,13 +374,13 @@
 
     { id: "sevenths", outcome: 2, title: "Seventh chords", mins: 8,
       goal: "Tell major, minor, major 7th, minor 7th and dominant 7th chords apart.",
-      why: "The four-note chord question also includes plain major and minor chords, so you need a clear method.",
+      why: "The trainer also asks you to distinguish four-note chords from plain major and minor triads, so you need a clear method.",
       steps: [
-        { t: "say", title: "Add a fourth note on top", text: "A seventh chord is a triad with a 7th added above the root. Three types are in the unit. The type depends on the 3rd (major or minor) and on the 7th (major or minor).",
+        { t: "say", title: "Add a fourth note on top", text: "A seventh chord is a triad with a 7th added above the root. The unit evidence requirements specifically name major and minor 7ths. This trainer also includes dominant 7ths in its chord-identification question bank. The type depends on the 3rd (major or minor) and on the 7th (major or minor).",
           list: ["Major 7th: major triad + major 7th (0 4 7 11): smooth, dreamy", "Minor 7th: minor triad + minor 7th (0 3 7 10): mellow, relaxed", "Dominant 7th: major triad + minor 7th (0 4 7 10): tense, wants to move on"] },
         { t: "keys", from: 60, to: 72, mark: [60, 64, 67, 71], caption: "C major 7th: C E G B." },
         { t: "keys", from: 60, to: 72, mark: [60, 64, 67, 70], caption: "C dominant 7th: C E G B-flat. The top note is one semitone lower than in major 7th." },
-        { t: "hear", text: "Hear all five chord types you may be asked about.",
+        { t: "hear", text: "Hear the five chord types currently used by this trainer.",
           buttons: [["Major", { notes: [60, 64, 67], harmonic: true }], ["Minor", { notes: [60, 63, 67], harmonic: true }], ["Major 7th", { notes: [60, 64, 67, 71], harmonic: true }], ["Minor 7th", { notes: [60, 63, 67, 70], harmonic: true }], ["Dominant 7th", { notes: [60, 64, 67, 70], harmonic: true }]] },
         { t: "say", title: "Decision tree for chord type", text: "Use the same steps every time:",
           list: ["1. Count the notes. Three notes: it is a triad. Decide major or minor from the 3rd.", "2. Four notes: listen to the 3rd. Dark 3rd = minor 7th.", "3. Bright 3rd and a smooth, floating top = major 7th.", "4. Bright 3rd and a tense, leaning top = dominant 7th."] },
@@ -400,32 +401,32 @@
           list: ["I: major (home)", "ii: minor", "iii: minor", "IV: major", "V: major", "vi: minor"] },
         { t: "say", title: "Remember with two lists", text: "Major chords are 1, 4 and 5. Minor chords are 2, 3 and 6. Say it out loud: \"one, four, five are major; two, three, six are minor\". The pattern is the same in every key, and the test uses only the numerals." },
         { t: "keys", from: 60, to: 72, mark: [60, 65, 67], caption: "With C as home, the roots of the three major chords I, IV and V are the 1st, 4th and 5th notes of the scale." },
-        { t: "say", title: "Learn the sounds as shapes", text: "Most questions use a handful of progressions. Learn what each feels like:",
-          list: ["I - IV - V - I: home, away, tension, home", "I - V - vi - IV: the four-chord pop loop", "ii - V - I: the \"pull home\" of jazz and classical"] },
-        { t: "hear", text: "Hear each one in C major. Sing the bass note of each chord if you can.",
-          buttons: [["I - IV - V - I", { prog: ["I", "IV", "V", "I"] }], ["I - V - vi - IV", { prog: ["I", "V", "vi", "IV"] }], ["ii - V - I", { prog: ["ii", "V", "I"] }]] },
-        { t: "tip", text: "Follow the bass line, not the whole chord. Three or four bass notes are easier to hold in your head than three or four full chords. The first chord is usually I, and V usually wants to go to I." },
+        { t: "say", title: "Learn the sounds as shapes", text: "The trainer question bank uses these ten patterns. Learn the exact order of each one:",
+          list: PROGRESSIONS.map((p) => p.join(" - ")) },
+        { t: "hear", text: "Hear the full progression bank in C major. Sing the bass note of each chord if you can.",
+          buttons: PROGRESSIONS.map((p) => [p.join(" - "), { prog: p }]) },
+        { t: "tip", text: "Follow the bass line, not the whole chord. Three or four bass notes are easier to hold in your head than three or four full chords. Do not assume the first chord is I: this question set includes progressions that begin on ii or vi. Listen to every chord in order." },
         { t: "check", q: "Which of these is a minor chord?", options: ["I", "IV", "vi", "V"], answer: 2, why: "vi is written in lower case, so it is minor. I, IV and V are major." },
         { t: "check", q: "Which set contains only major chords?", options: ["I, IV, V", "ii, iii, vi", "I, ii, V", "iii, IV, vi"], answer: 0, why: "I, IV and V are major (1, 4, 5)." },
         { t: "check", q: "Listen. Which progression is this?", hear: { prog: ["ii", "V", "I"] }, options: ["I - IV - V", "I - V - vi - IV", "ii - V - I"], answer: 2, why: "Three chords: a minor chord, then V pulling home to I. That is ii - V - I." },
         { t: "check", q: "Listen. Which progression is this?", hear: { prog: ["I", "V", "vi", "IV"] }, options: ["I - IV - V - I", "I - V - vi - IV", "ii - V - I"], answer: 1, why: "Four chords: the pop loop I - V - vi - IV." },
         { t: "check", q: "Review: a dominant 7th is a major triad with a ... 7th?", review: true, options: ["Minor", "Major", "Diminished", "Perfect"], answer: 0, why: "Dominant 7th = major triad + minor 7th (0 4 7 10)." },
       ],
-      remember: ["1, 4, 5 are major (capitals); 2, 3, 6 are minor.", "Learn each progression as a sound: I-IV-V-I, I-V-vi-IV, ii-V-I.", "Follow the bass line and trust V to I."],
+      remember: ["1, 4, 5 are major (capitals); 2, 3, 6 are minor.", "Practise all ten trainer patterns, including I - iii - IV - V.", "Follow the bass line and identify every chord in order; do not rely on a first-chord or final-chord shortcut."],
       practise: "progressions" },
 
     { id: "exam", outcome: 0, title: "Exam technique", mins: 6,
       goal: "Use a repeatable routine for every question and manage your three listens.",
       why: "Technique picks up marks even when your ear is not perfect.",
       steps: [
-        { t: "say", title: "The mock paper", text: "50 questions, 45 minutes, closed book. Each sound plays up to 3 times. Each outcome is marked on its own: Outcome 1 and 2 are out of 20 (pass 14) and Outcome 3 is out of 10 (pass 7)." },
+        { t: "say", title: "The mock paper", text: "This trainer builds a 50-question, 45-minute, closed-book practice paper. Each sound plays up to 3 times. Its local weighting is Outcome 1 and 2 out of 20 and Outcome 3 out of 10, using a 70% trainer benchmark. These numerical marks and replay limits are app settings, not figures prescribed by the F58L 11 Unit Specification." },
         { t: "say", title: "A routine for every question", text: "Do the same thing every time so your head is free to listen.",
           list: ["Before play 1: read the question and options so you know what to listen for.", "Play 1: just listen and hum or tap. Do not choose yet.", "Play 2: test your best two options against the sound.", "Play 3: only if you are still unsure. Then choose and move on."] },
         { t: "say", title: "Use elimination", text: "You rarely have to know the answer for sure. Rule out options first: wide or narrow, major or minor 3rd, 2 beats or 3. A two-option guess is 50%, so never leave a blank." },
         { t: "say", title: "Between questions", text: "Reset your ears. Breathe, forget the last one and read the next. One missed question must not cost you the next two." },
         { t: "check", q: "What should you do on the first play of a sound?", options: ["Listen and hum or tap, without choosing yet", "Choose the first answer that comes to mind", "Skip it", "Close your eyes and guess"], answer: 0, why: "Use the first play to collect information, then test options on the second." },
         { t: "check", q: "You are not sure which answer is correct. What do you do?", options: ["Rule out options you are sure are wrong, then choose", "Leave it blank", "Spend the whole 45 minutes on it", "Pick the first"], answer: 0, why: "Elimination improves your odds. Blank answers score nothing." },
-        { t: "check", q: "Outcome 3 is out of 10. What is the pass mark?", options: ["5", "7", "8", "10"], answer: 1, why: "Outcome 3 pass mark is 7 out of 10." },
+        { t: "check", q: "In this app, what is the Outcome 3 practice benchmark?", options: ["5", "7", "8", "10"], answer: 1, why: "This trainer uses 7/10 as its own practice benchmark. The F58L 11 Unit Specification does not prescribe this numerical threshold." },
       ],
       remember: ["Read first, listen first, test second, decide third.", "Eliminate before guessing; never leave blanks.", "Reset between questions."],
       practise: null },

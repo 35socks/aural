@@ -1,11 +1,12 @@
 /* Revision reference, from the one-page crib sheet. */
 (function (g) {
   const AT = g.AT;
+  const PROGRESSIONS = AT.pitch.PROGRESSIONS;
   AT.crib = [
     { title: "Melodic intervals", outcome: 1,
       head: ["Interval", "Semitones", "From C"],
-      rows: [["Perfect unison", "0", "C-C"], ["Major 2nd (tone)", "2", "C-D"], ["Major 3rd", "4", "C-E"], ["Perfect 4th", "5", "C-F"],
-        ["Perfect 5th", "7", "C-G"], ["Major 6th", "9", "C-A"], ["Major 7th", "11", "C-B"], ["Perfect octave", "12", "C-C"]],
+      rows: [["Unison", "0", "C-C"], ["Major 2nd (tone)", "2", "C-D"], ["Major 3rd", "4", "C-E"], ["Perfect 4th", "5", "C-F"],
+        ["Perfect 5th", "7", "C-G"], ["Major 6th", "9", "C-A"], ["Major 7th", "11", "C-B"], ["Octave", "12", "C-C"]],
       note: "Memory pattern: 0, 2, 4, 5, 7, 9, 11, 12. A melodic interval is two notes heard one after the other." },
     { title: "Scales", outcome: 1,
       head: ["Scale", "Pattern going up"],
@@ -17,7 +18,7 @@
       note: "Do not rely on mood alone. Find the note that feels like home, check the tonic chord and listen to how the phrase ends. Minor keys may use a raised 7th." },
     { title: "Triads and seventh chords", outcome: 2,
       head: ["Chord", "Semitones", "Example in C"],
-      rows: [["Major triad", "4 + 3", "C E G"], ["Minor triad", "3 + 4", "C E♭ G"], ["Major 7th", "0, 4, 7, 11", "C E G B"], ["Minor 7th", "0, 3, 7, 10", "C E♭ G B♭"]],
+      rows: [["Major triad", "4 + 3", "C E G"], ["Minor triad", "3 + 4", "C E♭ G"], ["Major 7th", "0, 4, 7, 11", "C E G B"], ["Minor 7th", "0, 3, 7, 10", "C E♭ G B♭"], ["Dominant 7th", "0, 4, 7, 10", "C E G B♭"]],
       note: "Melodic means notes one after another, harmonic means notes together. Listen to the 3rd to hear whether a triad is major or minor." },
     { title: "Chord numbers", outcome: 2,
       head: ["Numeral", "Quality", "Job in the key"],
@@ -25,8 +26,8 @@
       note: "Capitals are major and lower case are minor. The test names progressions by Roman numeral only." },
     { title: "Common progressions", outcome: 2,
       head: ["Progression", "Think of"],
-      rows: [["I - IV - V", "Twist and Shout"], ["I - V - vi - IV", "Let It Be"], ["I - vi - IV - V", "Stand By Me"], ["ii - V - I", "Autumn Leaves (opening)"]],
-      note: "More memory hooks, with sounds, are on the Learning page." },
+      rows: PROGRESSIONS.map((p) => [p.join(" - "), `${p.length} chords`]),
+      note: "These ten patterns are the trainer's current question bank, not a list specified by F58L 11. More audio examples are on the Learning page." },
     { title: "Time signatures by ear", outcome: 3,
       head: ["Time", "Type", "Count the main beats"],
       rows: [["4/4", "Simple quadruple", "4 crotchet beats"], ["3/4", "Simple triple", "3 crotchet beats"],
